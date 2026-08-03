@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>St. Margaret School Portal — Aralopon Teacher Quarters</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --primary: #1B4332;
+  --primary-light: #2D6A4F;
+  --primary-dark: #0F2A1F;
+  --accent: #D4A017;
+  --accent-light: #E8B84B;
+  --bg: #F5F1EB;
+  --bg-alt: #EDE8E0;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #6B7280;
+  --border: #E5E1DB;
+  --success: #059669;
+  --danger: #DC2626;
+  --warning: #F59E0B;
+  --sidebar-w: 260px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+h1,h2,h3,h4,h5 { font-family: 'Playfair Display', serif; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-alt); }
+::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 3px; }
+
+.auth-bg {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 40%, var(--primary-light) 100%);
+  position: relative; min-height: 100vh;
+}
+.auth-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.auth-card {
+  background: rgba(255,255,255,0.97); border-radius: 16px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.3); backdrop-filter: blur(10px);
+  position: relative; z-index: 10;
+}
+
+.sidebar {
+  width: var(--sidebar-w); height: 100vh; position: fixed; left: 0; top: 0;
+  background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+  z-index: 50; transition: transform 0.3s ease; overflow-y: auto;
+  transform: translateX(-100%);
+}
+.sidebar.show-desktop { transform: translateX(0); }
+.sidebar-link {
+  display: flex; align-items: center; gap: 12px; padding: 11px 20px;
+  color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500;
+  transition: all 0.2s; cursor: pointer; border-left: 3px solid transparent;
+}
+.sidebar-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.sidebar-link.active {
+  color: var(--accent); background: rgba(255,255,255,0.1);
+  border-left-color: var(--accent);
+}
+.sidebar-link i { width: 20px; text-align: center; font-size: 15px; }
+
+.main-content {
+  margin-left: var(--sidebar-w); min-height: 100vh; transition: margin 0.3s ease;
+}
+.main-content.expanded { margin-left: 0; }
+
+.stat-card {
+  background: var(--card); border-radius: 12px; padding: 22px;
+  border: 1px solid var(--border); transition: transform 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+.stat-card::after { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+.stat-card.green::after { background: var(--primary); }
+.stat-card.gold::after { background: var(--accent); }
+.stat-card.red::after { background: var(--danger); }
+.stat-card.blue::after { background: #2563EB; }
+
+.data-card { background: var(--card); border-radius: 12px; padding: 24px; border: 1px solid var(--border); }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.data-table th {
+  text-align: left; padding: 10px 14px; font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted);
+  border-bottom: 2px solid var(--border); background: var(--bg);
+}
+.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:hover td { background: rgba(27,67,50,0.03); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px;
+  border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+  border: none; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+.btn-accent { background: var(--accent); color: var(--primary-dark); }
+.btn-accent:hover { background: var(--accent-light); }
+.btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+.btn-outline:hover { background: var(--primary); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #B91C1C; }
+.btn-sm { padding: 6px 14px; font-size: 12.5px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s; background: #fff; color: var(--text);
+}
+.form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27,67,50,0.1); }
+select.form-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
+}
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+.badge-green { background: #D1FAE5; color: #065F46; }
+.badge-red { background: #FEE2E2; color: #991B1B; }
+.badge-gold { background: #FEF3C7; color: #92400E; }
+.badge-blue { background: #DBEAFE; color: #1E40AF; }
+
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 14px 20px; border-radius: 10px; color: #fff; font-size: 14px; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15); animation: slideIn 0.3s ease;
+  display: flex; align-items: center; gap: 10px; min-width: 280px;
+}
+.toast-success { background: var(--success); }
+.toast-error { background: var(--danger); }
+.toast-warning { background: var(--warning); color: var(--text); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--card); border-radius: 14px; padding: 28px;
+  max-width: 520px; width: 90%; max-height: 85vh; overflow-y: auto;
+  transform: scale(0.95); transition: transform 0.25s;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+.modal-overlay.show .modal-box { transform: scale(1); }
+
+.tt-grid { display: grid; grid-template-columns: 90px repeat(6,1fr); gap: 1px; background: var(--border); border-radius: 10px; overflow: hidden; }
+.tt-cell { background: var(--card); padding: 10px 8px; font-size: 12px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.tt-header { background: var(--primary); color: #fff; font-weight: 700; font-size: 12px; padding: 12px 6px; text-align: center; }
+.tt-time { background: var(--bg-alt); font-weight: 600; color: var(--text-muted); font-size: 11.5px; }
+.tt-course { background: rgba(27,67,50,0.06); border-left: 3px solid var(--accent); text-align: left; align-items: flex-start; padding: 8px 10px; }
+
+.topbar {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+}
+
+.announce-card {
+  border-left: 4px solid var(--accent); background: var(--card);
+  padding: 18px 22px; border-radius: 0 10px 10px 0; margin-bottom: 12px;
+  border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  transition: transform 0.2s;
+}
+.announce-card:hover { transform: translateX(4px); }
+
+.gpa-ring { width: 140px; height: 140px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; }
+.gpa-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+  .main-content { margin-left: 0 !important; }
+  .tt-grid { grid-template-columns: 70px repeat(6,1fr); font-size: 10px; }
+  .stat-grid { grid-template-columns: 1fr !important; }
+  .topbar { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- ========== AUTH SCREEN ========== -->
+<div id="authScreen">
+  <div class="auth-bg flex items-center justify-center p-4" style="min-height:100vh">
+
+    <!-- LOGIN -->
+    <div id="loginView" class="auth-card w-full max-w-md p-8 fade-in">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background:var(--primary)">
+          <i class="fas fa-graduation-cap text-2xl" style="color:var(--accent)"></i>
+        </div>
+        <h1 class="text-2xl font-bold" style="color:var(--primary)">St. Margaret</h1>
+        <p class="text-sm mt-1" style="color:var(--text-muted)">Aralopon Teacher Quarters</p>
+        <p class="text-xs mt-3 font-medium" style="color:var(--accent)">School Portal Login</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="relative">
+          <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" style="padding-right:42px" autocomplete="current-password">
+          <button type="button" onclick="togglePass('loginPassword',this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 bg-transparent border-none cursor-pointer"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="button" onclick="handleLogin()" class="btn btn-primary w-full justify-center mt-2" style="padding:12px">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+      <p class="text-center text-sm mt-5" style="color:var(--text-muted)">
+        Don't have an account?
+        <a href="javascript:void(0)" onclick="showRegister()" class="font-semibold" style="color:var(--primary)">Register here</a>
+      </p>
+      <div class="mt-6 p-3 rounded-lg text-xs" style="background:var(--bg);color:var(--text-muted)">
+        <p class="font-semibold mb-1" style="color:var(--text)">Demo Accounts:</p>
+        <p>Admin: ariyibiore@gmail.com / Margaret@12</p>
+        <p>Lecturer: lect@stmargaret.com / lect123</p>
+        <p>Student: stud@stmargaret.com / stud123</p>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerView" class="auth-card w-full max-w-md p-8 fade-in" style="display:none">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full mb-3" style="background:var(--primary)">
+          <i class="fas fa-user-plus text-xl" style="color:var(--accent)"></i>
+        </div>
+        <h2 class="text-xl font-bold" style="color:var(--primary)">Student Registration</h2>
+        <p class="text-xs mt-1" style="color:var(--text-muted)">Create your portal account</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="form-group"><label class="form-label">First Name</label><input type="text" id="regFirst" class="form-input" placeholder="First name"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input type="text" id="regLast" class="form-input" placeholder="Last name"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" id="regEmail" class="form-input" placeholder="Email address"></div>
+      <div class="form-group"><label class="form-label">Matric Number</label><input type="text" id="regMatric" class="form-input" placeholder="e.g. SM/2024/001"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select id="regDept" class="form-input">
+            <option value="">Select</option>
+            <option>Computer Science</option><option>Business Admin</option>
+            <option>Mass Communication</option><option>Science Lab Tech</option>
+            <option>Accounting</option><option>Public Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Level</label>
+          <select id="regLevel" class="form-input">
+            <option value="">Select</option>
+            <option>ND 1</option><option>ND 2</option><option>HND 1</option><option>HND 2</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" id="regPass" class="form-input" placeholder="Min 6 characters"></div>
+      <div class="form-group"><label class="form-label">Confirm Password</label><input type="password" id="regPassConfirm" class="form-input" placeholder="Re-enter password"></div>
+      <button type="button" onclick="handleRegister()" class="btn btn-accent w-full justify-center mt-2" style="padding:12px">
+        <i class="fas fa-user-check"></i> Create Account
+      </button>
+      <p class="text-center text-sm mt-4" style="color:var(--text-muted)">
+        Already have an account?
+        <a href="javascript:void(0)" onclick="showLogin()" class="font-semibold" style="color:var(--primary)">Sign in</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== DASHBOARD SCREEN ========== -->
+<div id="dashScreen" style="display:none">
+  <aside class="sidebar" id="sidebar">
+    <div class="p-5 pb-3 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:var(--accent)">
+          <i class="fas fa-graduation-cap text-sm" style="color:var(--primary-dark)"></i>
+        </div>
+        <div>
+          <div class="text-white font-bold text-sm" style="font-family:'Playfair Display'">St. Margaret</div>
+          <div class="text-white/50 text-xs">Aralopon Teacher Quarters</div>
+        </div>
+      </div>
+    </div>
+    <div class="py-3" id="sidebarNav"></div>
+    <div class="p-4 mt-auto border-t border-white/10">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:var(--primary-light)" id="sidebarAvatar">A</div>
+        <div>
+          <div class="text-white text-sm font-medium" id="sidebarName">Admin</div>
+          <div class="text-white/50 text-xs" id="sidebarRole">Administrator</div>
+        </div>
+      </div>
+      <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-2 text-white/60 hover:text-white text-sm py-2 px-3 rounded-lg hover:bg-white/10 transition bg-transparent border-none cursor-pointer" style="font-family:'DM Sans'">
+        <i class="fas fa-sign-out-alt"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-content" id="mainContent">
+    <div class="topbar">
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="toggleSidebar()" class="text-gray-500 hover:text-gray-700 bg-transparent border-none cursor-pointer text-lg" id="menuBtn"><i class="fas fa-bars"></i></button>
+        <h2 class="text-lg font-semibold" id="pageTitle" style="font-family:'Playfair Display';color:var(--primary)">Dashboard</h2>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <button type="button" onclick="toggleNotif()" class="w-9 h-9 rounded-full flex items-center justify-center bg-gray-100 hover:bg-gray-200 transition border-none cursor-pointer relative">
+            <i class="fas fa-bell text-gray-600 text-sm"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-white text-[10px] flex items-center justify-center font-bold" style="background:var(--danger)" id="notifBadge">3</span>
+          </button>
+          <div id="notifDropdown" class="absolute right-0 top-12 w-80 bg-white rounded-xl shadow-xl border border-gray-100 z-50" style="display:none">
+            <div class="p-3 border-b border-gray-100 font-semibold text-sm">Notifications</div>
+            <div id="notifList" class="max-h-64 overflow-y-auto"></div>
+          </div>
+        </div>
+        <div class="text-sm text-gray-500 hidden sm:block" id="topbarDate"></div>
+      </div>
+    </div>
+    <div class="p-6" id="pageContent"></div>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+var DB = {
+  users: [
+    { id:1, name:'Ariyibi ORE', email:'ariyibiore@gmail.com', password:'Margaret@12', role:'admin', department:'Administration' },
+    { id:2, name:'Mrs. Folake Akindele', email:'lect@stmargaret.com', password:'lect123', role:'lecturer', department:'Computer Science', staffId:'SM/STF/001' },
+    { id:3, name:'Mr. Chukwuma Eze', email:'lect2@stmargaret.com', password:'lect123', role:'lecturer', department:'Business Admin', staffId:'SM/STF/002' },
+    { id:4, name:'Emmanuel Johnson', email:'stud@stmargaret.com', password:'stud123', role:'student', department:'Computer Science', level:'ND 2', matricNo:'SM/2024/001', semester:1 },
+    { id:5, name:'Aisha Bello', email:'stud2@stmargaret.com', password:'stud123', role:'student', department:'Business Admin', level:'ND 1', matricNo:'SM/2024/002', semester:1 },
+    { id:6, name:'Oluwaseun Adeyemi', email:'stud3@stmargaret.com', password:'stud123', role:'student', department:'Mass Communication', level:'HND 1', matricNo:'SM/2024/003', semester:1 },
+  ],
+  courses: [
+    { id:1, code:'CSC 201', name:'Data Structures & Algorithms', unit:3, lecturerId:2, department:'Computer Science', level:'ND 2', semester:1 },
+    { id:2, code:'CSC 203', name:'Database Management Systems', unit:3, lecturerId:2, department:'Computer Science', level:'ND 2', semester:1 },
+    { id:3, code:'CSC 205', name:'Web Technologies', unit:2, lecturerId:2, department:'Computer Science', level:'ND 2', semester:1 },
+    { id:4, code:'CSC 202', name:'Operating Systems', unit:3, lecturerId:2, department:'Computer Science', level:'ND 2', semester:2 },
+    { id:5, code:'BUS 101', name:'Introduction to Business', unit:2, lecturerId:3, department:'Business Admin', level:'ND 1', semester:1 },
+    { id:6, code:'BUS 103', name:'Business Mathematics', unit:3, lecturerId:3, department:'Business Admin', level:'ND 1', semester:1 },
+    { id:7, code:'MCM 301', name:'Broadcast Journalism', unit:3, lecturerId:2, department:'Mass Communication', level:'HND 1', semester:1 },
+    { id:8, code:'MCM 303', name:'Public Relations', unit:2, lecturerId:3, department:'Mass Communication', level:'HND 1', semester:1 },
+    { id:9, code:'GNS 101', name:'Communication in English', unit:2, lecturerId:3, department:'General', level:'ND 1', semester:1 },
+    { id:10, code:'GNS 102', name:'Citizenship Education', unit:2, lecturerId:2, department:'General', level:'ND 1', semester:1 },
+  ],
+  registrations: [
+    { studentId:4, courseId:1 },{ studentId:4, courseId:2 },{ studentId:4, courseId:3 },{ studentId:4, courseId:9 },
+    { studentId:5, courseId:5 },{ studentId:5, courseId:6 },{ studentId:5, courseId:9 },{ studentId:5, courseId:10 },
+    { studentId:6, courseId:7 },{ studentId:6, courseId:8 },{ studentId:6, courseId:9 },
+  ],
+  results: [
+    { studentId:4, courseId:1, score:82, semester:1, session:'2024/2025' },
+    { studentId:4, courseId:2, score:75, semester:1, session:'2024/2025' },
+    { studentId:4, courseId:3, score:90, semester:1, session:'2024/2025' },
+    { studentId:4, courseId:9, score:68, semester:1, session:'2024/2025' },
+    { studentId:5, courseId:5, score:71, semester:1, session:'2024/2025' },
+    { studentId:5, courseId:6, score:58, semester:1, session:'2024/2025' },
+    { studentId:5, courseId:9, score:64, semester:1, session:'2024/2025' },
+    { studentId:5, courseId:10, score:77, semester:1, session:'2024/2025' },
+    { studentId:6, courseId:7, score:85, semester:1, session:'2024/2025' },
+    { studentId:6, courseId:8, score:79, semester:1, session:'2024/2025' },
+    { studentId:6, courseId:9, score:72, semester:1, session:'2024/2025' },
+    { studentId:4, courseId:4, score:70, semester:2, session:'2023/2024' },
+  ],
+  fees: [
+    { id:1, studentId:4, amount:85000, paid:85000, semester:1, session:'2024/2025', date:'2024-10-15', status:'paid' },
+    { id:2, studentId:5, amount:72000, paid:36000, semester:1, session:'2024/2025', date:'2024-11-02', status:'partial' },
+    { id:3, studentId:6, amount:95000, paid:0, semester:1, session:'2024/2025', date:null, status:'unpaid' },
+  ],
+  timetable: [
+    { id:1, day:'Monday', time:'8:00 - 9:30', courseId:1, venue:'Lab A', lecturerId:2 },
+    { id:2, day:'Monday', time:'10:00 - 11:30', courseId:5, venue:'Hall B', lecturerId:3 },
+    { id:3, day:'Monday', time:'12:00 - 1:00', courseId:9, venue:'Room 5', lecturerId:3 },
+    { id:4, day:'Tuesday', time:'8:00 - 9:30', courseId:2, venue:'Lab A', lecturerId:2 },
+    { id:5, day:'Tuesday', time:'10:00 - 11:30', courseId:7, venue:'Studio 1', lecturerId:2 },
+    { id:6, day:'Tuesday', time:'2:00 - 3:30', courseId:6, venue:'Room 3', lecturerId:3 },
+    { id:7, day:'Wednesday', time:'8:00 - 9:30', courseId:3, venue:'Lab B', lecturerId:2 },
+    { id:8, day:'Wednesday', time:'10:00 - 11:30', courseId:8, venue:'Room 8', lecturerId:3 },
+    { id:9, day:'Wednesday', time:'12:00 - 1:00', courseId:10, venue:'Room 5', lecturerId:2 },
+    { id:10, day:'Thursday', time:'8:00 - 9:30', courseId:1, venue:'Lab A', lecturerId:2 },
+    { id:11, day:'Thursday', time:'10:00 - 11:30', courseId:5, venue:'Hall B', lecturerId:3 },
+    { id:12, day:'Thursday', time:'2:00 - 3:30', courseId:7, venue:'Studio 1', lecturerId:2 },
+    { id:13, day:'Friday', time:'8:00 - 10:00', courseId:4, venue:'Lab A', lecturerId:2 },
+    { id:14, day:'Friday', time:'10:30 - 12:00', courseId:6, venue:'Room 3', lecturerId:3 },
+    { id:15, day:'Friday', time:'12:30 - 1:30', courseId:9, venue:'Room 5', lecturerId:3 },
+  ],
+  announcements: [
+    { id:1, title:'First Semester Examination Timetable Released', content:'The examination timetable for the 2024/2025 first semester has been released. All students are advised to check the notice board and portal for details. Examinations commence on 3rd March, 2025.', date:'2025-01-20', author:'Ariyibi ORE', category:'Examination' },
+    { id:2, title:'School Fees Deadline Extended', content:'Management has approved the extension of the school fees payment deadline to 28th February, 2025. Students who have not completed payment are urged to do so to avoid late fees.', date:'2025-01-18', author:'Ariyibi ORE', category:'Finance' },
+    { id:3, title:'Inter-Departmental Sports Competition', content:'The annual inter-departmental sports competition will hold from 10th-14th February, 2025. Interested students should register with their departmental sports coordinators.', date:'2025-01-15', author:'Mrs. Folake Akindele', category:'Events' },
+    { id:4, title:'Mid-Semester Break Notice', content:'There will be a mid-semester break from 17th-21st February, 2025. All students are expected to return on 24th February. Hostels remain open during the break.', date:'2025-01-12', author:'Ariyibi ORE', category:'General' },
+  ],
+  notifications: [
+    { id:1, text:'Your course registration has been approved.', time:'2 hours ago', read:false },
+    { id:2, text:'New announcement: Exam timetable released.', time:'5 hours ago', read:false },
+    { id:3, text:'Fee reminder: Payment deadline approaching.', time:'1 day ago', read:false },
+  ],
+  nextId: 20
+};
+
+var currentUser = null;
+var currentPage = 'dashboard';
+var sidebarOpen = false;
+
+/* ==================== UTILITIES ==================== */
+function getGrade(score) {
+  if (score >= 70) return { grade:'A', point:5 };
+  if (score >= 60) return { grade:'B', point:4 };
+  if (score >= 50) return { grade:'C', point:3 };
+  if (score >= 45) return { grade:'D', point:2 };
+  if (score >= 40) return { grade:'E', point:1 };
+  return { grade:'F', point:0 };
+}
+function calcGPA(results) {
+  if (!results.length) return 0;
+  var tp = 0, tu = 0;
+  results.forEach(function(r) {
+    var c = DB.courses.find(function(x){ return x.id === r.courseId; });
+    if (!c) return;
+    tp += getGrade(r.score).point * c.unit;
+    tu += c.unit;
+  });
+  return tu ? (tp / tu) : 0;
+}
+function calcCGPA(sid) {
+  return calcGPA(DB.results.filter(function(r){ return r.studentId === sid; }));
+}
+function toast(msg, type) {
+  type = type || 'success';
+  var c = document.getElementById('toastContainer');
+  var t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  var icon = type==='success'?'fa-check-circle':type==='error'?'fa-times-circle':'fa-exclamation-triangle';
+  t.innerHTML = '<i class="fas ' + icon + '"></i> ' + msg;
+  c.appendChild(t);
+  setTimeout(function() { t.style.animation='slideOut 0.3s ease forwards'; setTimeout(function(){t.remove();},300); }, 3000);
+}
+function openModal(html) {
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+function togglePass(id, btn) {
+  var inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type='text'; btn.innerHTML='<i class="fas fa-eye-slash"></i>'; }
+  else { inp.type='password'; btn.innerHTML='<i class="fas fa-eye"></i>'; }
+}
+function formatDate(d) {
+  if (!d) return '\u2014';
+  return new Date(d).toLocaleDateString('en-NG',{year:'numeric',month:'short',day:'numeric'});
+}
+function formatCurrency(n) { return '\u20A6' + Number(n).toLocaleString('en-NG'); }
+
+/* ==================== AUTH ==================== */
+function showLogin() {
+  document.getElementById('loginView').style.display='block';
+  document.getElementById('registerView').style.display='none';
+  document.getElementById('loginView').classList.remove('fade-in');
+  void document.getElementById('loginView').offsetWidth;
+  document.getElementById('loginView').classList.add('fade-in');
+}
+function showRegister() {
+  document.getElementById('loginView').style.display='none';
+  document.getElementById('registerView').style.display='block';
+  document.getElementById('registerView').classList.remove('fade-in');
+  void document.getElementById('registerView').offsetWidth;
+  document.getElementById('registerView').classList.add('fade-in');
+}
+
+function handleLogin() {
+  var email = document.getElementById('loginEmail').value.trim();
+  var pass = document.getElementById('loginPassword').value;
+  if (!email || !pass) { toast('Please fill in all fields','error'); return; }
+  var user = DB.users.find(function(u){ return u.email === email && u.password === pass; });
+  if (!user) { toast('Invalid email or password','error'); return; }
+  currentUser = user;
+  toast('Welcome back, ' + user.name.split(' ')[0] + '!');
+  showDashboard();
+}
+
+function handleRegister() {
+  var first=document.getElementById('regFirst').value.trim(), last=document.getElementById('regLast').value.trim(),
+    email=document.getElementById('regEmail').value.trim(), matric=document.getElementById('regMatric').value.trim(),
+    dept=document.getElementById('regDept').value, level=document.getElementById('regLevel').value,
+    pass=document.getElementById('regPass').value, confirm=document.getElementById('regPassConfirm').value;
+  if (!first||!last||!email||!matric||!dept||!level||!pass) { toast('Please fill in all fields','error'); return; }
+  if (pass.length < 6) { toast('Password must be at least 6 characters','error'); return; }
+  if (pass !== confirm) { toast('Passwords do not match','error'); return; }
+  if (DB.users.find(function(u){return u.email===email;})) { toast('Email already registered','error'); return; }
+  if (DB.users.find(function(u){return u.role==='student'&&u.matricNo===matric;})) { toast('Matric number already exists','error'); return; }
+  var user = { id:++DB.nextId, name:first+' '+last, email:email, password:pass, role:'student', department:dept, level:level, matricNo:matric, semester:1 };
+  DB.users.push(user);
+  DB.fees.push({ id:++DB.nextId, studentId:user.id, amount:75000, paid:0, semester:1, session:'2024/2025', date:null, status:'unpaid' });
+  toast('Registration successful! Please sign in.');
+  showLogin();
+  document.getElementById('loginEmail').value = email;
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById('dashScreen').style.display='none';
+  document.getElementById('authScreen').style.display='block';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPassword').value='';
+  toast('You have been signed out','warning');
+}
+
+/* ==================== DASHBOARD SETUP ==================== */
+function showDashboard() {
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('dashScreen').style.display='block';
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarRole').textContent = currentUser.role==='admin'?'Administrator':currentUser.role==='lecturer'?'Lecturer':'Student';
+  document.getElementById('sidebarAvatar').textContent = currentUser.name.charAt(0);
+  document.getElementById('topbarDate').textContent = new Date().toLocaleDateString('en-NG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  buildSidebar();
+  sidebarOpen = window.innerWidth > 768;
+  updateSidebar();
+  navigateTo('dashboard');
+}
+
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  updateSidebar();
+}
+
+function updateSidebar() {
+  var sb = document.getElementById('sidebar');
+  var mc = document.getElementById('mainContent');
+  if (window.innerWidth > 768) {
+    if (sidebarOpen) { sb.classList.add('show-desktop'); mc.classList.remove('expanded'); }
+    else { sb.classList.remove('show-desktop'); mc.classList.add('expanded'); }
+  } else {
+    if (sidebarOpen) { sb.style.transform='translateX(0)'; } else { sb.style.transform='translateX(-100%)'; }
+    mc.classList.add('expanded');
+  }
+}
+
+function buildSidebar() {
+  var nav = document.getElementById('sidebarNav');
+  var links = [];
+  if (currentUser.role === 'admin') {
+    links = [
+      {id:'dashboard',icon:'fa-th-large',label:'Dashboard'},
+      {id:'students',icon:'fa-user-graduate',label:'Student Management'},
+      {id:'staff',icon:'fa-chalkboard-teacher',label:'Staff Management'},
+      {id:'courses',icon:'fa-book',label:'Course Management'},
+      {id:'results-admin',icon:'fa-chart-bar',label:'Result Management'},
+      {id:'fees-admin',icon:'fa-money-bill-wave',label:'Fee Management'},
+      {id:'timetable-admin',icon:'fa-calendar-alt',label:'Timetable'},
+      {id:'announcements-admin',icon:'fa-bullhorn',label:'Announcements'},
+    ];
+  } else if (currentUser.role === 'lecturer') {
+    links = [
+      {id:'dashboard',icon:'fa-th-large',label:'Dashboard'},
+      {id:'my-courses',icon:'fa-book',label:'My Courses'},
+      {id:'results-lect',icon:'fa-chart-bar',label:'Manage Results'},
+      {id:'timetable-lect',icon:'fa-calendar-alt',label:'My Timetable'},
+      {id:'announcements',icon:'fa-bullhorn',label:'Announcements'},
+    ];
+  } else {
+    links = [
+      {id:'dashboard',icon:'fa-th-large',label:'Dashboard'},
+      {id:'course-reg',icon:'fa-plus-circle',label:'Course Registration'},
+      {id:'results',icon:'fa-chart-bar',label:'My Results'},
+      {id:'fees',icon:'fa-money-bill-wave',label:'School Fees'},
+      {id:'timetable',icon:'fa-calendar-alt',label:'Timetable'},
+      {id:'announcements',icon:'fa-bullhorn',label:'Announcements'},
+    ];
+  }
+  var html = '';
+  for (var i=0; i<links.length; i++) {
+    html += '<div class="sidebar-link" data-page="'+links[i].id+'" onclick="navigateTo(\''+links[i].id+'\')"><i class="fas '+links[i].icon+'"></i><span>'+links[i].label+'</span></div>';
+  }
+  nav.innerHTML = html;
+}
+
+function navigateTo(page) {
+  currentPage = page;
+  var allLinks = document.querySelectorAll('.sidebar-link');
+  for (var i=0; i<allLinks.length; i++) {
+    if (allLinks[i].getAttribute('data-page') === page) allLinks[i].classList.add('active');
+    else allLinks[i].classList.remove('active');
+  }
+  var titles = {
+    'dashboard':'Dashboard','students':'Student Management','staff':'Staff Management',
+    'courses':'Course Management','results-admin':'Result Management','fees-admin':'Fee Management',
+    'timetable-admin':'Timetable','announcements-admin':'Announcements',
+    'my-courses':'My Courses','results-lect':'Manage Results','timetable-lect':'My Timetable',
+    'announcements':'Announcements','course-reg':'Course Registration','results':'My Results',
+    'fees':'School Fees','timetable':'Timetable'
+  };
+  document.getElementById('pageTitle').textContent = titles[page] || 'Dashboard';
+  var el = document.getElementById('pageContent');
+  el.innerHTML = '';
+  el.className = 'p-6 fade-in';
+  var fn = {
+    'dashboard':renderDashboard, 'students':renderStudentMgmt, 'staff':renderStaffMgmt,
+    'courses':renderCourseMgmt, 'results-admin':renderResultAdmin, 'fees-admin':renderFeeAdmin,
+    'timetable-admin':renderTimetableAdmin, 'announcements-admin':renderAnnounceAdmin,
+    'my-courses':renderLectCourses, 'results-lect':renderLectResults, 'timetable-lect':renderLectTimetable,
+    'announcements':renderAnnouncements, 'course-reg':renderCourseReg, 'results':renderStudentResults,
+    'fees':renderStudentFees, 'timetable':renderStudentTimetable,
+  };
+  if (fn[page]) fn[page](el); else renderDashboard(el);
+  if (window.innerWidth <= 768) { sidebarOpen = false; updateSidebar(); }
+}
+
+/* ==================== DASHBOARD ==================== */
+function renderDashboard(el) {
+  if (currentUser.role === 'admin') {
+    var ts = DB.users.filter(function(u){return u.role==='student';}).length;
+    var tl = DB.users.filter(function(u){return u.role==='lecturer';}).length;
+    var tc = DB.courses.length;
+    var tf = DB.fees.reduce(function(s,f){return s+f.paid;},0);
+    el.innerHTML =
+      '<div class="stat-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">'+
+        '<div class="stat-card green"><div class="flex items-center justify-between"><div><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Total Students</div><div class="text-3xl font-bold mt-1" style="color:var(--primary)">'+ts+'</div></div><div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(27,67,50,0.1)"><i class="fas fa-user-graduate text-lg" style="color:var(--primary)"></i></div></div></div>'+
+        '<div class="stat-card gold"><div class="flex items-center justify-between"><div><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Lecturers</div><div class="text-3xl font-bold mt-1" style="color:var(--accent)">'+tl+'</div></div><div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(212,160,23,0.1)"><i class="fas fa-chalkboard-teacher text-lg" style="color:var(--accent)"></i></div></div></div>'+
+        '<div class="stat-card blue"><div class="flex items-center justify-between"><div><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Courses</div><div class="text-3xl font-bold mt-1" style="color:#2563EB">'+tc+'</div></div><div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(37,99,235,0.1)"><i class="fas fa-book text-lg" style="color:#2563EB"></i></div></div></div>'+
+        '<div class="stat-card red"><div class="flex items-center justify-between"><div><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Fees Collected</div><div class="text-2xl font-bold mt-1" style="color:var(--danger)">'+formatCurrency(tf)+'</div></div><div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(220,38,38,0.1)"><i class="fas fa-money-bill-wave text-lg" style="color:var(--danger)"></i></div></div></div>'+
+      '</div>'+
+      '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">'+
+        '<div class="data-card"><h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Recent Announcements</h3>'+
+          DB.announcements.slice(0,3).map(function(a){ return '<div class="announce-card"><div class="flex items-center gap-2 mb-1"><span class="badge badge-gold">'+a.category+'</span><span class="text-xs" style="color:var(--text-muted)">'+formatDate(a.date)+'</span></div><div class="font-semibold text-sm">'+a.title+'</div><div class="text-xs mt-1" style="color:var(--text-muted)">'+a.content.substring(0,100)+'...</div></div>'; }).join('')+
+        '</div>'+
+        '<div class="data-card"><h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Fee Payment Overview</h3>'+renderFeeChart()+'</div>'+
+      '</div>';
+  } else if (currentUser.role === 'lecturer') {
+    var myC = DB.courses.filter(function(c){return c.lecturerId===currentUser.id;});
+    var myStu = new Set();
+    myC.forEach(function(c){ DB.registrations.filter(function(r){return r.courseId===c.id;}).forEach(function(r){myStu.add(r.studentId);}); });
+    el.innerHTML =
+      '<div class="stat-grid grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">'+
+        '<div class="stat-card green"><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">My Courses</div><div class="text-3xl font-bold mt-1" style="color:var(--primary)">'+myC.length+'</div></div>'+
+        '<div class="stat-card gold"><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Total Students</div><div class="text-3xl font-bold mt-1" style="color:var(--accent)">'+myStu.size+'</div></div>'+
+        '<div class="stat-card blue"><div class="text-xs font-semibold uppercase tracking-wide" style="color:var(--text-muted)">Department</div><div class="text-lg font-bold mt-1" style="color:#2563EB">'+currentUser.department+'</div></div>'+
+      '</div>'+
+      '<div class="data-card"><h3 class="text-lg font-bold mb-4" style="color:var(--primary)">My Course List</h3>'+
+        '<table class="data-table"><thead><tr><th>Code</th><th>Course Title</th><th>Unit</th><th>Students</th></tr></thead><tbody>'+
+        myC.map(function(c){ var cnt=DB.registrations.filter(function(r){return r.courseId===c.id;}).length; return '<tr><td class="font-semibold">'+c.code+'</td><td>'+c.name+'</td><td>'+c.unit+'</td><td><span class="badge badge-green">'+cnt+'</span></td></tr>'; }).join('')+
+        '</tbody></table></div>';
+  } else {
+    var myRegs = DB.registrations.filter(function(r){return r.studentId===currentUser.id;});
+    var myRes = DB.results.filter(function(r){return r.studentId===currentUser.id && r.semester===1 && r.session==='2024/2025';});
+    var gpa = calcGPA(myRes);
+    var cgpa = calcCGPA(currentUser.id);
+    var myFee = DB.fees.find(function(f){return f.studentId===currentUser.id && f.session==='2024/2025';});
+    var gpaColor = gpa>=4.5?'#059669':gpa>=3.5?'#2563EB':gpa>=2.5?'#D4A017':'#DC2626';
+    var circ = 2*Math.PI*58;
+    var off = circ-(gpa/5)*circ;
+    el.innerHTML =
+      '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">'+
+        '<div class="data-card flex flex-col items-center py-6"><div class="gpa-ring"><svg width="140" height="140"><circle cx="70" cy="70" r="58" fill="none" stroke="#E5E1DB" stroke-width="8"/><circle cx="70" cy="70" r="58" fill="none" stroke="'+gpaColor+'" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+off+'"/></svg><div class="text-center"><div class="text-3xl font-bold" style="color:'+gpaColor+'">'+gpa.toFixed(2)+'</div><div class="text-xs" style="color:var(--text-muted)">GPA</div></div></div><div class="mt-4 text-center"><div class="text-sm font-semibold">CGPA: <span style="color:var(--primary)">'+cgpa.toFixed(2)+'</span></div><div class="text-xs" style="color:var(--text-muted)">Cumulative</div></div></div>'+
+        '<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Student Info</h3><div class="space-y-2 text-sm">'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Name</span><span class="font-medium">'+currentUser.name+'</span></div>'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Matric No</span><span class="font-medium">'+(currentUser.matricNo||'\u2014')+'</span></div>'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Department</span><span class="font-medium">'+currentUser.department+'</span></div>'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Level</span><span class="font-medium">'+(currentUser.level||'\u2014')+'</span></div>'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Session</span><span class="font-medium">2024/2025</span></div>'+
+          '<div class="flex justify-between"><span style="color:var(--text-muted)">Courses</span><span class="font-medium">'+myRegs.length+' registered</span></div>'+
+        '</div></div>'+
+        '<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Fee Status</h3>'+
+          (myFee?'<div class="mb-3"><div class="flex justify-between text-sm mb-1"><span style="color:var(--text-muted)">Total</span><span class="font-semibold">'+formatCurrency(myFee.amount)+'</span></div><div class="flex justify-between text-sm mb-2"><span style="color:var(--text-muted)">Paid</span><span class="font-semibold" style="color:var(--success)">'+formatCurrency(myFee.paid)+'</span></div><div class="w-full h-3 rounded-full" style="background:var(--bg-alt)"><div class="h-3 rounded-full" style="width:'+(myFee.paid/myFee.amount*100).toFixed(0)+'%;background:'+(myFee.status==='paid'?'var(--success)':myFee.status==='partial'?'var(--warning)':'var(--danger)')+'"></div></div><div class="text-right text-xs mt-1 font-semibold" style="color:var(--text-muted)">'+(myFee.paid/myFee.amount*100).toFixed(0)+'% paid</div></div><span class="badge '+(myFee.status==='paid'?'badge-green':myFee.status==='partial'?'badge-gold':'badge-red')+'">'+myFee.status.toUpperCase()+'</span>':'<p class="text-sm" style="color:var(--text-muted)">No fee record found.</p>')+
+        '</div>'+
+      '</div>'+
+      '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">'+
+        '<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Latest Results</h3>'+
+          (myRes.length?'<table class="data-table"><thead><tr><th>Code</th><th>Score</th><th>Grade</th></tr></thead><tbody>'+
+          myRes.slice(0,5).map(function(r){ var c=DB.courses.find(function(x){return x.id===r.courseId;}); var g=getGrade(r.score); return '<tr><td class="font-semibold">'+(c?c.code:'?')+'</td><td>'+r.score+'</td><td><span class="badge '+(g.grade==='F'?'badge-red':g.point>=4?'badge-green':'badge-gold')+'">'+g.grade+'</span></td></tr>'; }).join('')+
+          '</tbody></table>':'<p class="text-sm" style="color:var(--text-muted)">No results yet.</p>')+
+        '</div>'+
+        '<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Recent News</h3>'+
+          DB.announcements.slice(0,3).map(function(a){ return '<div class="announce-card"><div class="flex items-center gap-2 mb-1"><span class="badge badge-gold">'+a.category+'</span><span class="text-xs" style="color:var(--text-muted)">'+formatDate(a.date)+'</span></div><div class="font-semibold text-sm">'+a.title+'</div></div>'; }).join('')+
+        '</div>'+
+      '</div>';
+  }
+}
+
+function renderFeeChart() {
+  var paid=DB.fees.filter(function(f){return f.status==='paid';}).length;
+  var partial=DB.fees.filter(function(f){return f.status==='partial';}).length;
+  var unpaid=DB.fees.filter(function(f){return f.status==='unpaid';}).length;
+  var total=DB.fees.length||1;
+  return '<div class="flex items-center gap-6 mb-6"><div class="relative w-32 h-32"><svg viewBox="0 0 36 36" class="w-full h-full -rotate-90"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E1DB" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="#059669" stroke-width="4" stroke-dasharray="'+(paid/total*88).toFixed(1)+' 88" stroke-linecap="round"/><circle cx="18" cy="18" r="14" fill="none" stroke="#F59E0B" stroke-width="4" stroke-dasharray="'+(partial/total*88).toFixed(1)+' 88" stroke-dashoffset="'+(-paid/total*88).toFixed(1)+'" stroke-linecap="round"/><circle cx="18" cy="18" r="14" fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="'+(unpaid/total*88).toFixed(1)+' 88" stroke-dashoffset="'+(-(paid+partial)/total*88).toFixed(1)+'" stroke-linecap="round"/></svg></div><div class="space-y-3"><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full" style="background:#059669"></div><span class="text-sm">Fully Paid ('+paid+')</span></div><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full" style="background:#F59E0B"></div><span class="text-sm">Partial ('+partial+')</span></div><div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full" style="background:#DC2626"></div><span class="text-sm">Unpaid ('+unpaid+')</span></div></div></div><div class="text-sm" style="color:var(--text-muted)">Total students with fee records: '+total+'</div>';
+}
+
+/* ==================== STUDENT MANAGEMENT ==================== */
+function renderStudentMgmt(el) {
+  var students = DB.users.filter(function(u){return u.role==='student';});
+  el.innerHTML =
+    '<div class="flex flex-wrap items-center justify-between gap-3 mb-5">'+
+      '<div class="relative"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i><input type="text" id="studentSearch" class="form-input pl-9" placeholder="Search by name or matric..." style="width:280px" oninput="filterStudents()"></div>'+
+      '<button type="button" class="btn btn-primary" onclick="openAddStudentModal()"><i class="fas fa-plus"></i> Add Student</button>'+
+    '</div>'+
+    '<div class="data-card overflow-x-auto"><table class="data-table" id="studentTable"><thead><tr><th>Name</th><th>Matric No</th><th>Department</th><th>Level</th><th>Fees</th><th>Actions</th></tr></thead><tbody>'+
+    students.map(function(s){
+      var fee=DB.fees.find(function(f){return f.studentId===s.id&&f.session==='2024/2025';});
+      var fb=fee?'<span class="badge '+(fee.status==='paid'?'badge-green':fee.status==='partial'?'badge-gold':'badge-red')+'">'+fee.status+'</span>':'<span class="badge badge-red">N/A</span>';
+      return '<tr data-name="'+s.name.toLowerCase()+'" data-matric="'+(s.matricNo||'').toLowerCase()+'"><td class="font-medium">'+s.name+'</td><td>'+(s.matricNo||'\u2014')+'</td><td>'+s.department+'</td><td>'+(s.level||'\u2014')+'</td><td>'+fb+'</td><td><button type="button" class="btn btn-sm btn-outline" onclick="viewStudent('+s.id+')"><i class="fas fa-eye"></i></button> <button type="button" class="btn btn-sm btn-danger ml-1" onclick="deleteUser('+s.id+')"><i class="fas fa-trash"></i></button></td></tr>';
+    }).join('')+
+    '</tbody></table></div>';
+}
+function filterStudents() {
+  var q=document.getElementById('studentSearch').value.toLowerCase();
+  var rows=document.querySelectorAll('#studentTable tbody tr');
+  for(var i=0;i<rows.length;i++){ var r=rows[i]; r.style.display=(r.dataset.name.indexOf(q)!==-1||r.dataset.matric.indexOf(q)!==-1)?'':'none'; }
+}
+function openAddStudentModal() {
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Add New Student</h3><div class="grid grid-cols-2 gap-3"><div class="form-group"><label class="form-label">First Name</label><input type="text" id="addSFirst" class="form-input"></div><div class="form-group"><label class="form-label">Last Name</label><input type="text" id="addSLast" class="form-input"></div></div><div class="form-group"><label class="form-label">Email</label><input type="email" id="addSEmail" class="form-input"></div><div class="form-group"><label class="form-label">Matric Number</label><input type="text" id="addSMatric" class="form-input"></div><div class="grid grid-cols-2 gap-3"><div class="form-group"><label class="form-label">Department</label><select id="addSDept" class="form-input"><option>Computer Science</option><option>Business Admin</option><option>Mass Communication</option><option>Science Lab Tech</option><option>Accounting</option><option>Public Admin</option></select></div><div class="form-group"><label class="form-label">Level</label><select id="addSLevel" class="form-input"><option>ND 1</option><option>ND 2</option><option>HND 1</option><option>HND 2</option></select></div></div><div class="form-group"><label class="form-label">Password</label><input type="password" id="addSPass" class="form-input" value="password123"></div><div class="flex gap-3 mt-4"><button type="button" class="btn btn-primary" onclick="addStudent()"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div>');
+}
+function addStudent() {
+  var f=document.getElementById('addSFirst').value.trim(),l=document.getElementById('addSLast').value.trim(),e=document.getElementById('addSEmail').value.trim(),m=document.getElementById('addSMatric').value.trim(),d=document.getElementById('addSDept').value,lv=document.getElementById('addSLevel').value,p=document.getElementById('addSPass').value;
+  if(!f||!l||!e||!m){toast('Please fill all fields','error');return;}
+  if(DB.users.find(function(u){return u.email===e;})){toast('Email exists','error');return;}
+  var s={id:++DB.nextId,name:f+' '+l,email:e,password:p||'password123',role:'student',department:d,level:lv,matricNo:m,semester:1};
+  DB.users.push(s); DB.fees.push({id:++DB.nextId,studentId:s.id,amount:75000,paid:0,semester:1,session:'2024/2025',date:null,status:'unpaid'});
+  closeModal();toast('Student added successfully');navigateTo('students');
+}
+function viewStudent(id) {
+  var s=DB.users.find(function(u){return u.id===id;}); if(!s)return;
+  var res=DB.results.filter(function(r){return r.studentId===id;});
+  var gpa=calcGPA(res.filter(function(r){return r.semester===1&&r.session==='2024/2025';}));
+  var cgpa=calcCGPA(id);
+  var fee=DB.fees.find(function(f){return f.studentId===id&&f.session==='2024/2025';});
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Student Profile</h3><div class="space-y-2 text-sm mb-4"><div class="flex justify-between"><span style="color:var(--text-muted)">Name</span><span class="font-medium">'+s.name+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">Matric No</span><span class="font-medium">'+(s.matricNo||'\u2014')+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">Email</span><span class="font-medium">'+s.email+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">Department</span><span class="font-medium">'+s.department+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">Level</span><span class="font-medium">'+(s.level||'\u2014')+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">GPA</span><span class="font-bold" style="color:var(--primary)">'+gpa.toFixed(2)+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">CGPA</span><span class="font-bold" style="color:var(--accent)">'+cgpa.toFixed(2)+'</span></div><div class="flex justify-between"><span style="color:var(--text-muted)">Fee Status</span><span class="badge '+(fee?(fee.status==='paid'?'badge-green':fee.status==='partial'?'badge-gold':'badge-red'):'badge-red')+'">'+(fee?fee.status:'N/A')+'</span></div></div><button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>');
+}
+function deleteUser(id) {
+  openModal('<div class="text-center py-4"><div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background:rgba(220,38,38,0.1)"><i class="fas fa-exclamation-triangle text-2xl" style="color:var(--danger)"></i></div><h3 class="text-lg font-bold mb-2">Confirm Deletion</h3><p class="text-sm mb-5" style="color:var(--text-muted)">This action cannot be undone.</p><div class="flex gap-3 justify-center"><button type="button" class="btn btn-danger" onclick="confirmDelete('+id+')"><i class="fas fa-trash"></i> Delete</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div></div>');
+}
+function confirmDelete(id) {
+  DB.users=DB.users.filter(function(u){return u.id!==id;});
+  DB.registrations=DB.registrations.filter(function(r){return r.studentId!==id;});
+  DB.results=DB.results.filter(function(r){return r.studentId!==id;});
+  DB.fees=DB.fees.filter(function(f){return f.studentId!==id;});
+  closeModal();toast('User deleted successfully');navigateTo(currentPage);
+}
+
+/* ==================== STAFF MANAGEMENT ==================== */
+function renderStaffMgmt(el) {
+  var staff=DB.users.filter(function(u){return u.role==='lecturer'||u.role==='admin';});
+  el.innerHTML='<div class="flex justify-end mb-5"><button type="button" class="btn btn-primary" onclick="openAddStaffModal()"><i class="fas fa-plus"></i> Add Staff</button></div><div class="data-card overflow-x-auto"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Staff ID</th><th>Actions</th></tr></thead><tbody>'+
+  staff.map(function(s){return '<tr><td class="font-medium">'+s.name+'</td><td>'+s.email+'</td><td><span class="badge '+(s.role==='admin'?'badge-gold':'badge-blue')+'">'+(s.role==='admin'?'Admin':'Lecturer')+'</span></td><td>'+s.department+'</td><td>'+(s.staffId||'\u2014')+'</td><td>'+(s.role!=='admin'?'<button type="button" class="btn btn-sm btn-danger" onclick="deleteUser('+s.id+')"><i class="fas fa-trash"></i></button>':'\u2014')+'</td></tr>';}).join('')+
+  '</tbody></table></div>';
+}
+function openAddStaffModal() {
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Add New Staff</h3><div class="form-group"><label class="form-label">Full Name</label><input type="text" id="addStName" class="form-input"></div><div class="form-group"><label class="form-label">Email</label><input type="email" id="addStEmail" class="form-input"></div><div class="grid grid-cols-2 gap-3"><div class="form-group"><label class="form-label">Role</label><select id="addStRole" class="form-input"><option value="lecturer">Lecturer</option><option value="admin">Admin</option></select></div><div class="form-group"><label class="form-label">Department</label><select id="addStDept" class="form-input"><option>Computer Science</option><option>Business Admin</option><option>Mass Communication</option><option>Science Lab Tech</option><option>Accounting</option><option>Public Admin</option><option>Administration</option></select></div></div><div class="form-group"><label class="form-label">Staff ID</label><input type="text" id="addStId" class="form-input" placeholder="SM/STF/..."></div><div class="form-group"><label class="form-label">Password</label><input type="password" id="addStPass" class="form-input" value="staff123"></div><div class="flex gap-3 mt-4"><button type="button" class="btn btn-primary" onclick="addStaff()"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div>');
+}
+function addStaff() {
+  var n=document.getElementById('addStName').value.trim(),e=document.getElementById('addStEmail').value.trim(),r=document.getElementById('addStRole').value,d=document.getElementById('addStDept').value,sid=document.getElementById('addStId').value.trim(),p=document.getElementById('addStPass').value;
+  if(!n||!e){toast('Please fill required fields','error');return;}
+  DB.users.push({id:++DB.nextId,name:n,email:e,password:p||'staff123',role:r,department:d,staffId:sid});
+  closeModal();toast('Staff added successfully');navigateTo('staff');
+}
+
+/* ==================== COURSE MANAGEMENT ==================== */
+function renderCourseMgmt(el) {
+  el.innerHTML='<div class="flex justify-end mb-5"><button type="button" class="btn btn-primary" onclick="openAddCourseModal()"><i class="fas fa-plus"></i> Add Course</button></div><div class="data-card overflow-x-auto"><table class="data-table"><thead><tr><th>Code</th><th>Title</th><th>Unit</th><th>Department</th><th>Level</th><th>Lecturer</th><th>Students</th></tr></thead><tbody>'+
+  DB.courses.map(function(c){var l=DB.users.find(function(u){return u.id===c.lecturerId;});var cnt=DB.registrations.filter(function(r){return r.courseId===c.id;}).length;return '<tr><td class="font-semibold">'+c.code+'</td><td>'+c.name+'</td><td>'+c.unit+'</td><td>'+c.department+'</td><td>'+c.level+'</td><td>'+(l?l.name:'\u2014')+'</td><td><span class="badge badge-green">'+cnt+'</span></td></tr>';}).join('')+
+  '</tbody></table></div>';
+}
+function openAddCourseModal() {
+  var lecturers=DB.users.filter(function(u){return u.role==='lecturer';});
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Add New Course</h3><div class="grid grid-cols-2 gap-3"><div class="form-group"><label class="form-label">Course Code</label><input type="text" id="addCCode" class="form-input" placeholder="e.g. CSC 301"></div><div class="form-group"><label class="form-label">Unit</label><input type="number" id="addCUnit" class="form-input" min="1" max="5" value="2"></div></div><div class="form-group"><label class="form-label">Course Title</label><input type="text" id="addCName" class="form-input"></div><div class="grid grid-cols-2 gap-3"><div class="form-group"><label class="form-label">Department</label><select id="addCDept" class="form-input"><option>Computer Science</option><option>Business Admin</option><option>Mass Communication</option><option>Science Lab Tech</option><option>Accounting</option><option>Public Admin</option><option>General</option></select></div><div class="form-group"><label class="form-label">Level</label><select id="addCLevel" class="form-input"><option>ND 1</option><option>ND 2</option><option>HND 1</option><option>HND 2</option></select></div></div><div class="form-group"><label class="form-label">Lecturer</label><select id="addCLect" class="form-input">'+lecturers.map(function(l){return '<option value="'+l.id+'">'+l.name+'</option>';}).join('')+'</select></div><div class="flex gap-3 mt-4"><button type="button" class="btn btn-primary" onclick="addCourse()"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div>');
+}
+function addCourse() {
+  var code=document.getElementById('addCCode').value.trim(),name=document.getElementById('addCName').value.trim(),unit=parseInt(document.getElementById('addCUnit').value)||2,dept=document.getElementById('addCDept').value,level=document.getElementById('addCLevel').value,lectId=parseInt(document.getElementById('addCLect').value);
+  if(!code||!name){toast('Please fill required fields','error');return;}
+  DB.courses.push({id:++DB.nextId,code:code,name:name,unit:unit,lecturerId:lectId,department:dept,level:level,semester:1});
+  closeModal();toast('Course added successfully');navigateTo('courses');
+}
+
+/* ==================== RESULT MANAGEMENT (Admin) ==================== */
+function renderResultAdmin(el) {
+  var students=DB.users.filter(function(u){return u.role==='student';});
+  el.innerHTML='<div class="data-card mb-5"><div class="flex flex-wrap items-end gap-3"><div class="form-group mb-0"><label class="form-label">Select Student</label><select id="resAdminStudent" class="form-input" onchange="loadAdminResultTable()" style="width:250px"><option value="">-- Choose --</option>'+students.map(function(s){return '<option value="'+s.id+'">'+s.name+' ('+(s.matricNo||'') +')</option>';}).join('')+'</select></div></div></div><div id="adminResultTable"></div>';
+}
+function loadAdminResultTable() {
+  var sid=parseInt(document.getElementById('resAdminStudent').value);var el=document.getElementById('adminResultTable');
+  if(!sid){el.innerHTML='';return;}
+  var results=DB.results.filter(function(r){return r.studentId===sid;});
+  var gpa=calcGPA(results.filter(function(r){return r.semester===1&&r.session==='2024/2025';}));
+  var cgpa=calcCGPA(sid);
+  el.innerHTML='<div class="data-card"><div class="flex items-center gap-4 mb-4"><span class="badge badge-green text-sm px-4 py-1">Semester GPA: '+gpa.toFixed(2)+'</span><span class="badge badge-gold text-sm px-4 py-1">CGPA: '+cgpa.toFixed(2)+'</span></div><table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Unit</th><th>Score</th><th>Grade</th><th>Point</th><th>Session</th></tr></thead><tbody>'+
+  (results.length?results.map(function(r){var c=DB.courses.find(function(x){return x.id===r.courseId;});var g=getGrade(r.score);return '<tr><td class="font-semibold">'+(c?c.code:'?')+'</td><td>'+(c?c.name:'?')+'</td><td>'+(c?c.unit:'?')+'</td><td>'+r.score+'</td><td><span class="badge '+(g.grade==='F'?'badge-red':g.point>=4?'badge-green':'badge-gold')+'">'+g.grade+'</span></td><td>'+g.point+'</td><td>'+r.session+'</td></tr>';}).join(''):'<tr><td colspan="7" class="text-center py-6" style="color:var(--text-muted)">No results found</td></tr>')+
+  '</tbody></table></div>';
+}
+
+/* ==================== FEE MANAGEMENT (Admin) ==================== */
+function renderFeeAdmin(el) {
+  el.innerHTML='<div class="data-card overflow-x-auto"><table class="data-table"><thead><tr><th>Student</th><th>Matric No</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Date</th></tr></thead><tbody>'+
+  DB.fees.map(function(f){var s=DB.users.find(function(u){return u.id===f.studentId;});return '<tr><td class="font-medium">'+(s?s.name:'Unknown')+'</td><td>'+(s?s.matricNo||'\u2014':'\u2014')+'</td><td>'+formatCurrency(f.amount)+'</td><td style="color:var(--success)">'+formatCurrency(f.paid)+'</td><td style="color:'+(f.amount-f.paid>0?'var(--danger)':'var(--success)')+'">'+formatCurrency(f.amount-f.paid)+'</td><td><span class="badge '+(f.status==='paid'?'badge-green':f.status==='partial'?'badge-gold':'badge-red')+'">'+f.status+'</span></td><td>'+formatDate(f.date)+'</td></tr>';}).join('')+
+  '</tbody></table></div><div class="mt-4 p-4 rounded-xl" style="background:var(--card);border:1px solid var(--border)"><div class="text-sm font-semibold mb-1" style="color:var(--primary)">Total Fees Expected</div><div class="text-2xl font-bold" style="color:var(--primary)">'+formatCurrency(DB.fees.reduce(function(s,f){return s+f.amount;},0))+'</div><div class="text-sm font-semibold mt-3 mb-1" style="color:var(--success)">Total Collected</div><div class="text-2xl font-bold" style="color:var(--success)">'+formatCurrency(DB.fees.reduce(function(s,f){return s+f.paid;},0))+'</div><div class="text-sm font-semibold mt-3 mb-1" style="color:var(--danger)">Outstanding</div><div class="text-2xl font-bold" style="color:var(--danger)">'+formatCurrency(DB.fees.reduce(function(s,f){return s+(f.amount-f.paid);},0))+'</div></div>';
+}
+
+/* ==================== TIMETABLE (Admin) ==================== */
+function renderTimetableAdmin(el) { el.innerHTML='<div class="data-card overflow-x-auto">'+buildTimetableGrid(DB.timetable)+'</div>'; }
+function buildTimetableGrid(data) {
+  var days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var times=[]; data.forEach(function(d){if(times.indexOf(d.time)===-1)times.push(d.time);}); times.sort();
+  var h='<div class="tt-grid"><div class="tt-header">Day/Time</div>';
+  days.forEach(function(d){h+='<div class="tt-header">'+d+'</div>';});
+  times.forEach(function(t){
+    h+='<div class="tt-time">'+t+'</div>';
+    days.forEach(function(d){
+      var item=data.find(function(x){return x.day===d&&x.time===t;});
+      if(item){var c=DB.courses.find(function(x){return x.id===item.courseId;});h+='<div class="tt-course"><div class="font-bold" style="color:var(--primary)">'+(c?c.code:'')+'</div><div style="font-size:11px">'+(c?c.name:'')+'</div><div style="font-size:10px;color:var(--text-muted)">'+item.venue+'</div></div>';}
+      else{h+='<div class="tt-cell"></div>';}
+    });
+  });
+  return h+'</div>';
+}
+
+/* ==================== ANNOUNCEMENTS (Admin) ==================== */
+function renderAnnounceAdmin(el) {
+  el.innerHTML='<div class="flex justify-end mb-5"><button type="button" class="btn btn-primary" onclick="openAddAnnounceModal()"><i class="fas fa-plus"></i> New Announcement</button></div>'+
+  DB.announcements.map(function(a){return '<div class="announce-card"><div class="flex items-center gap-2 mb-1"><span class="badge badge-gold">'+a.category+'</span><span class="text-xs" style="color:var(--text-muted)">'+formatDate(a.date)+'</span></div><div class="font-bold">'+a.title+'</div><div class="text-sm mt-1" style="color:var(--text-muted)">'+a.content+'</div><div class="text-xs mt-2" style="color:var(--text-muted)">Posted by '+a.author+'</div></div>';}).join('');
+}
+function openAddAnnounceModal() {
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">New Announcement</h3><div class="form-group"><label class="form-label">Title</label><input type="text" id="addATitle" class="form-input"></div><div class="form-group"><label class="form-label">Category</label><select id="addACat" class="form-input"><option>General</option><option>Examination</option><option>Finance</option><option>Events</option><option>Academic</option></select></div><div class="form-group"><label class="form-label">Content</label><textarea id="addAContent" class="form-input" rows="4"></textarea></div><div class="flex gap-3 mt-4"><button type="button" class="btn btn-primary" onclick="addAnnouncement()"><i class="fas fa-paper-plane"></i> Publish</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div>');
+}
+function addAnnouncement() {
+  var t=document.getElementById('addATitle').value.trim(),c=document.getElementById('addACat').value,cont=document.getElementById('addAContent').value.trim();
+  if(!t||!cont){toast('Please fill all fields','error');return;}
+  DB.announcements.unshift({id:++DB.nextId,title:t,content:cont,date:new Date().toISOString().split('T')[0],author:currentUser.name,category:c});
+  closeModal();toast('Announcement published');navigateTo('announcements-admin');
+}
+
+/* ==================== LECTURER: MY COURSES ==================== */
+function renderLectCourses(el) {
+  var myC=DB.courses.filter(function(c){return c.lecturerId===currentUser.id;});
+  el.innerHTML='<div class="grid grid-cols-1 md:grid-cols-2 gap-4">'+
+  myC.map(function(c){
+    var students=DB.registrations.filter(function(r){return r.courseId===c.id;}).map(function(r){return DB.users.find(function(u){return u.id===r.studentId;});}).filter(Boolean);
+    return '<div class="data-card"><div class="flex items-start justify-between mb-3"><div><div class="font-bold text-lg" style="color:var(--primary)">'+c.code+'</div><div class="text-sm font-medium">'+c.name+'</div></div><span class="badge badge-green">'+c.unit+' Units</span></div><div class="text-sm mb-3" style="color:var(--text-muted)">'+c.level+' &middot; '+c.department+'</div><div class="text-sm font-semibold mb-2">Enrolled Students ('+students.length+')</div><div class="space-y-1">'+students.slice(0,5).map(function(s){return '<div class="text-xs py-1 px-2 rounded" style="background:var(--bg)">'+s.name+' \u2014 '+(s.matricNo||'')+'</div>';}).join('')+(students.length>5?'<div class="text-xs" style="color:var(--text-muted)">+'+( students.length-5)+' more</div>':'')+'</div></div>';
+  }).join('')+'</div>';
+}
+
+/* ==================== LECTURER: MANAGE RESULTS ==================== */
+function renderLectResults(el) {
+  var myC=DB.courses.filter(function(c){return c.lecturerId===currentUser.id;});
+  el.innerHTML='<div class="data-card mb-5"><div class="flex flex-wrap items-end gap-3"><div class="form-group mb-0"><label class="form-label">Select Course</label><select id="lectResCourse" class="form-input" onchange="loadLectResultTable()" style="width:280px"><option value="">-- Choose --</option>'+myC.map(function(c){return '<option value="'+c.id+'">'+c.code+' \u2014 '+c.name+'</option>';}).join('')+'</select></div></div></div><div id="lectResultTable"></div>';
+}
+function loadLectResultTable() {
+  var cid=parseInt(document.getElementById('lectResCourse').value);var el=document.getElementById('lectResultTable');
+  if(!cid){el.innerHTML='';return;}
+  var regs=DB.registrations.filter(function(r){return r.courseId===cid;});
+  el.innerHTML='<div class="data-card"><table class="data-table"><thead><tr><th>Student</th><th>Matric No</th><th>Score</th><th>Grade</th><th>Action</th></tr></thead><tbody>'+
+  (regs.length?regs.map(function(r){
+    var s=DB.users.find(function(u){return u.id===r.studentId;});
+    var res=DB.results.find(function(x){return x.studentId===r.studentId&&x.courseId===cid&&x.session==='2024/2025';});
+    var g=res?getGrade(res.score):null;
+    return '<tr><td class="font-medium">'+(s?s.name:'?')+'</td><td>'+(s?s.matricNo||'':'?')+'</td><td>'+(res?res.score:'<input type="number" min="0" max="100" class="form-input" style="width:80px;padding:6px 10px" id="score_'+r.studentId+'">')+'</td><td>'+(g?'<span class="badge '+(g.grade==='F'?'badge-red':g.point>=4?'badge-green':'badge-gold')+'">'+g.grade+'</span>':'\u2014')+'</td><td>'+(res?'<span class="text-xs font-semibold" style="color:var(--success)">Saved</span>':'<button type="button" class="btn btn-sm btn-primary" onclick="saveScore('+r.studentId+','+cid+')">Save</button>')+'</td></tr>';
+  }).join(''):'<tr><td colspan="5" class="text-center py-6" style="color:var(--text-muted)">No students registered</td></tr>')+
+  '</tbody></table></div>';
+}
+function saveScore(studentId,courseId) {
+  var inp=document.getElementById('score_'+studentId);var score=parseInt(inp.value);
+  if(isNaN(score)||score<0||score>100){toast('Enter a valid score (0-100)','error');return;}
+  var existing=DB.results.find(function(r){return r.studentId===studentId&&r.courseId===courseId&&r.session==='2024/2025';});
+  if(existing){existing.score=score;}else{DB.results.push({studentId:studentId,courseId:courseId,score:score,semester:1,session:'2024/2025'});}
+  toast('Score saved successfully');loadLectResultTable();
+}
+
+/* ==================== LECTURER TIMETABLE ==================== */
+function renderLectTimetable(el) { el.innerHTML='<div class="data-card overflow-x-auto">'+buildTimetableGrid(DB.timetable.filter(function(t){return t.lecturerId===currentUser.id;}))+'</div>'; }
+
+/* ==================== ANNOUNCEMENTS (Student/Lecturer) ==================== */
+function renderAnnouncements(el) {
+  el.innerHTML=DB.announcements.map(function(a){return '<div class="announce-card"><div class="flex items-center gap-2 mb-1"><span class="badge badge-gold">'+a.category+'</span><span class="text-xs" style="color:var(--text-muted)">'+formatDate(a.date)+'</span></div><div class="font-bold text-lg">'+a.title+'</div><div class="text-sm mt-2" style="color:var(--text-muted);line-height:1.6">'+a.content+'</div><div class="text-xs mt-3" style="color:var(--text-muted)">Posted by '+a.author+'</div></div>';}).join('');
+}
+
+/* ==================== STUDENT: COURSE REGISTRATION ==================== */
+function renderCourseReg(el) {
+  var myRegs=DB.registrations.filter(function(r){return r.studentId===currentUser.id;}).map(function(r){return r.courseId;});
+  var available=DB.courses.filter(function(c){return c.department===currentUser.department&&c.level===currentUser.level&&myRegs.indexOf(c.id)===-1;});
+  var registered=DB.courses.filter(function(c){return myRegs.indexOf(c.id)!==-1;});
+  el.innerHTML=
+    '<div class="data-card mb-6"><h3 class="font-bold mb-3" style="color:var(--primary)">Registered Courses ('+registered.length+')</h3>'+
+    (registered.length?'<table class="data-table"><thead><tr><th>Code</th><th>Title</th><th>Unit</th><th>Lecturer</th><th>Action</th></tr></thead><tbody>'+
+    registered.map(function(c){var l=DB.users.find(function(u){return u.id===c.lecturerId;});return '<tr><td class="font-semibold">'+c.code+'</td><td>'+c.name+'</td><td>'+c.unit+'</td><td>'+(l?l.name:'\u2014')+'</td><td><button type="button" class="btn btn-sm btn-danger" onclick="dropCourse('+c.id+')"><i class="fas fa-times"></i> Drop</button></td></tr>';}).join('')+
+    '</tbody></table>':'<p class="text-sm" style="color:var(--text-muted)">No courses registered yet.</p>')+
+    '<div class="mt-3 text-sm font-semibold">Total Units: <span style="color:var(--primary)">'+registered.reduce(function(s,c){return s+c.unit;},0)+'</span></div></div>'+
+    '<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Available Courses</h3>'+
+    (available.length?'<table class="data-table"><thead><tr><th>Code</th><th>Title</th><th>Unit</th><th>Lecturer</th><th>Action</th></tr></thead><tbody>'+
+    available.map(function(c){var l=DB.users.find(function(u){return u.id===c.lecturerId;});return '<tr><td class="font-semibold">'+c.code+'</td><td>'+c.name+'</td><td>'+c.unit+'</td><td>'+(l?l.name:'\u2014')+'</td><td><button type="button" class="btn btn-sm btn-primary" onclick="registerCourse('+c.id+')"><i class="fas fa-plus"></i> Register</button></td></tr>';}).join('')+
+    '</tbody></table>':'<p class="text-sm" style="color:var(--text-muted)">All available courses have been registered.</p>')+
+    '</div>';
+}
+function registerCourse(cid) { DB.registrations.push({studentId:currentUser.id,courseId:cid}); toast('Course registered successfully'); navigateTo('course-reg'); }
+function dropCourse(cid) { DB.registrations=DB.registrations.filter(function(r){return !(r.studentId===currentUser.id&&r.courseId===cid);}); DB.results=DB.results.filter(function(r){return !(r.studentId===currentUser.id&&r.courseId===cid);}); toast('Course dropped','warning'); navigateTo('course-reg'); }
+
+/* ==================== STUDENT: RESULTS ==================== */
+function renderStudentResults(el) {
+  var myRes=DB.results.filter(function(r){return r.studentId===currentUser.id;});
+  var sem1=myRes.filter(function(r){return r.semester===1&&r.session==='2024/2025';});
+  var sem2=myRes.filter(function(r){return r.semester===2&&r.session==='2023/2024';});
+  var gpa1=calcGPA(sem1);var cgpa=calcCGPA(currentUser.id);
+  var gpaColor=gpa1>=4.5?'#059669':gpa1>=3.5?'#2563EB':gpa1>=2.5?'#D4A017':'#DC2626';
+  var circ=2*Math.PI*50;var off=circ-(gpa1/5)*circ;
+  el.innerHTML=
+    '<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">'+
+      '<div class="data-card flex flex-col items-center py-5"><div class="gpa-ring" style="width:120px;height:120px"><svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#E5E1DB" stroke-width="7"/><circle cx="60" cy="60" r="50" fill="none" stroke="'+gpaColor+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+off+'"/></svg><div class="text-center"><div class="text-2xl font-bold" style="color:'+gpaColor+'">'+gpa1.toFixed(2)+'</div><div class="text-[10px]" style="color:var(--text-muted)">GPA</div></div></div></div>'+
+      '<div class="data-card flex flex-col items-center justify-center"><div class="text-3xl font-bold" style="color:var(--accent)">'+cgpa.toFixed(2)+'</div><div class="text-xs mt-1" style="color:var(--text-muted)">Cumulative GPA</div></div>'+
+      '<div class="data-card flex flex-col items-center justify-center"><div class="text-3xl font-bold" style="color:var(--primary)">'+sem1.length+'</div><div class="text-xs mt-1" style="color:var(--text-muted)">Courses This Semester</div></div>'+
+    '</div>'+
+    (sem1.length?'<div class="data-card mb-6"><h3 class="font-bold mb-3" style="color:var(--primary)">First Semester 2024/2025</h3><table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Unit</th><th>Score</th><th>Grade</th><th>Quality Point</th></tr></thead><tbody>'+
+    sem1.map(function(r){var c=DB.courses.find(function(x){return x.id===r.courseId;});var g=getGrade(r.score);return '<tr><td class="font-semibold">'+(c?c.code:'?')+'</td><td>'+(c?c.name:'?')+'</td><td>'+(c?c.unit:'?')+'</td><td>'+r.score+'</td><td><span class="badge '+(g.grade==='F'?'badge-red':g.point>=4?'badge-green':'badge-gold')+'">'+g.grade+'</span></td><td>'+g.point+' x '+(c?c.unit:'?')+' = <strong>'+g.point*(c?c.unit:0)+'</strong></td></tr>';}).join('')+
+    '<tr style="background:var(--bg)"><td colspan="2" class="font-bold">Total</td><td class="font-bold">'+sem1.reduce(function(s,r){var c=DB.courses.find(function(x){return x.id===r.courseId;});return s+(c?c.unit:0);},0)+'</td><td colspan="2" class="font-bold text-right">GPA:</td><td class="font-bold" style="color:var(--primary)">'+gpa1.toFixed(2)+'</td></tr></tbody></table></div>':'')+
+    (sem2.length?'<div class="data-card"><h3 class="font-bold mb-3" style="color:var(--primary)">Second Semester 2023/2024</h3><table class="data-table"><thead><tr><th>Code</th><th>Course</th><th>Unit</th><th>Score</th><th>Grade</th><th>Quality Point</th></tr></thead><tbody>'+
+    sem2.map(function(r){var c=DB.courses.find(function(x){return x.id===r.courseId;});var g=getGrade(r.score);return '<tr><td class="font-semibold">'+(c?c.code:'?')+'</td><td>'+(c?c.name:'?')+'</td><td>'+(c?c.unit:'?')+'</td><td>'+r.score+'</td><td><span class="badge '+(g.grade==='F'?'badge-red':g.point>=4?'badge-green':'badge-gold')+'">'+g.grade+'</span></td><td>'+g.point+' x '+(c?c.unit:'?')+' = <strong>'+g.point*(c?c.unit:0)+'</strong></td></tr>';}).join('')+
+    '</tbody></table></div>':'');
+}
+
+/* ==================== STUDENT: FEES ==================== */
+function renderStudentFees(el) {
+  var fee=DB.fees.find(function(f){return f.studentId===currentUser.id&&f.session==='2024/2025';});
+  if(!fee){el.innerHTML='<div class="data-card"><p style="color:var(--text-muted)">No fee record found.</p></div>';return;}
+  var pct=(fee.paid/fee.amount*100).toFixed(0);var balance=fee.amount-fee.paid;
+  el.innerHTML=
+    '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">'+
+      '<div class="data-card"><h3 class="font-bold mb-4" style="color:var(--primary)">Fee Breakdown</h3><div class="space-y-3">'+
+        '<div class="flex justify-between text-sm"><span style="color:var(--text-muted)">Tuition Fee</span><span class="font-medium">'+formatCurrency(Math.round(fee.amount*0.7))+'</span></div>'+
+        '<div class="flex justify-between text-sm"><span style="color:var(--text-muted)">Development Levy</span><span class="font-medium">'+formatCurrency(Math.round(fee.amount*0.15))+'</span></div>'+
+        '<div class="flex justify-between text-sm"><span style="color:var(--text-muted)">ICT Fee</span><span class="font-medium">'+formatCurrency(Math.round(fee.amount*0.08))+'</span></div>'+
+        '<div class="flex justify-between text-sm"><span style="color:var(--text-muted)">Medical Fee</span><span class="font-medium">'+formatCurrency(Math.round(fee.amount*0.07))+'</span></div>'+
+        '<hr style="border-color:var(--border)"><div class="flex justify-between font-bold"><span>Total</span><span style="color:var(--primary)">'+formatCurrency(fee.amount)+'</span></div>'+
+      '</div></div>'+
+      '<div class="data-card"><h3 class="font-bold mb-4" style="color:var(--primary)">Payment Status</h3><div class="mb-4">'+
+        '<div class="flex justify-between text-sm mb-2"><span style="color:var(--text-muted)">Amount Paid</span><span class="font-bold" style="color:var(--success)">'+formatCurrency(fee.paid)+'</span></div>'+
+        '<div class="w-full h-4 rounded-full" style="background:var(--bg-alt)"><div class="h-4 rounded-full flex items-center justify-end pr-2 text-white text-xs font-bold" style="width:'+pct+'%;background:'+(fee.status==='paid'?'var(--success)':fee.status==='partial'?'var(--warning)':'var(--danger)')+'">'+pct+'%</div></div>'+
+        '<div class="flex justify-between text-sm mt-2"><span style="color:var(--text-muted)">Balance</span><span class="font-bold" style="color:'+(balance>0?'var(--danger)':'var(--success')+'">'+formatCurrency(balance)+'</span></div>'+
+      '</div><span class="badge '+(fee.status==='paid'?'badge-green':fee.status==='partial'?'badge-gold':'badge-red')+' text-sm px-4 py-1">'+fee.status.toUpperCase()+'</span>'+
+      (balance>0?'<button type="button" class="btn btn-primary w-full justify-center mt-4" onclick="openPayModal('+balance+')"><i class="fas fa-credit-card"></i> Make Payment</button>':'<div class="mt-4 p-3 rounded-lg text-center text-sm font-semibold" style="background:#D1FAE5;color:#065F46"><i class="fas fa-check-circle mr-2"></i>Fully Paid</div>')+
+      (fee.date?'<div class="text-xs mt-3" style="color:var(--text-muted)">Last payment: '+formatDate(fee.date)+'</div>':'')+
+      '</div></div>';
+}
+function openPayModal(balance) {
+  openModal('<h3 class="text-lg font-bold mb-4" style="color:var(--primary)">Make Payment</h3><div class="p-3 rounded-lg mb-4" style="background:var(--bg)"><span class="text-sm" style="color:var(--text-muted)">Outstanding Balance:</span> <span class="font-bold" style="color:var(--danger)">'+formatCurrency(balance)+'</span></div><div class="form-group"><label class="form-label">Amount to Pay</label><input type="number" id="payAmount" class="form-input" max="'+balance+'" value="'+balance+'"></div><div class="form-group"><label class="form-label">Payment Method</label><select id="payMethod" class="form-input"><option>Bank Transfer</option><option>Card Payment</option><option>Cash Deposit</option></select></div><div class="form-group"><label class="form-label">Reference/Teller Number</label><input type="text" id="payRef" class="form-input" placeholder="Enter reference number"></div><div class="flex gap-3 mt-4"><button type="button" class="btn btn-primary" onclick="processPayment('+balance+')"><i class="fas fa-check"></i> Confirm Payment</button><button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button></div>');
+}
+function processPayment(balance) {
+  var amt=parseInt(document.getElementById('payAmount').value);var ref=document.getElementById('payRef').value.trim();
+  if(!amt||amt<=0){toast('Enter a valid amount','error');return;}
+  if(amt>balance){toast('Amount exceeds balance','error');return;}
+  if(!ref){toast('Enter reference number','error');return;}
+  var fee=DB.fees.find(function(f){return f.studentId===currentUser.id&&f.session==='2024/2025';});
+  fee.paid+=amt;fee.date=new Date().toISOString().split('T')[0];fee.status=fee.paid>=fee.amount?'paid':'partial';
+  closeModal();toast('Payment of '+formatCurrency(amt)+' processed successfully!');navigateTo('fees');
+}
+
+/* ==================== STUDENT TIMETABLE ==================== */
+function renderStudentTimetable(el) {
+  var myRegs=DB.registrations.filter(function(r){return r.studentId===currentUser.id;}).map(function(r){return r.courseId;});
+  var myTT=DB.timetable.filter(function(t){return myRegs.indexOf(t.courseId)!==-1;});
+  el.innerHTML='<div class="data-card overflow-x-auto">'+(myTT.length?buildTimetableGrid(myTT):'<p class="text-center py-8" style="color:var(--text-muted)">No timetable entries. Register for courses first.</p>')+'</div>';
+}
+
+/* ==================== NOTIFICATIONS ==================== */
+function toggleNotif() {
+  var dd=document.getElementById('notifDropdown');
+  var showing=dd.style.display==='none'||!dd.style.display;
+  dd.style.display=showing?'block':'none';
+  if(showing){
+    document.getElementById('notifList').innerHTML=DB.notifications.length?
+      DB.notifications.map(function(n){return '<div class="p-3 border-b border-gray-50 hover:bg-gray-50 '+(n.read?'opacity-60':'')+'"><div class="text-sm">'+n.text+'</div><div class="text-xs mt-1" style="color:var(--text-muted)">'+n.time+'</div></div>';}).join(''):'<div class="p-4 text-center text-sm" style="color:var(--text-muted)">No notifications</div>';
+  }
+}
+
+/* Close notif on outside click */
+document.addEventListener('click', function(e) {
+  var dd = document.getElementById('notifDropdown');
+  if (dd && dd.style.display === 'block' && !e.target.closest('#notifDropdown') && !e.target.closest('[onclick*="toggleNotif"]')) {
+    dd.style.display = 'none';
+  }
+});
+
+/* Enter key to login */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('authScreen').style.display !== 'none') {
+    var lv = document.getElementById('loginView');
+    if (lv && lv.style.display !== 'none') { handleLogin(); }
+  }
+});
+
+/* Responsive */
+window.addEventListener('resize', function() { updateSidebar(); });
+</script>
+</body>
+</html>
